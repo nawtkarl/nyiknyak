@@ -1,0 +1,3221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FYP to Exit — Interactive Online Gambling Advocacy Intervention</title>
+  <!-- Google Fonts with graceful offline system fallbacks for booth laptops -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Desktop Exhibit Theme */
+      --exhibit-bg: #0b1117;
+      --exhibit-panel: #131c26;
+      --exhibit-border: rgba(255, 255, 255, 0.1);
+      --exhibit-text: #f1f5f9;
+      --exhibit-muted: #94a3b8;
+
+      /* Casino / Dark Pattern Theme (Taps 2-3) */
+      --casino-bg: #120624;
+      --casino-gold: #fbbf24;
+      --casino-neon: #22c55e;
+      --casino-pink: #ec4899;
+      --casino-purple: #7c3aed;
+
+      /* Privacy Audit & Exit Toolkit Theme (Taps 4-5) */
+      --teal-deep: #0f4c5c;
+      --teal-mid: #16697a;
+      --mint-soft: #e6f4f1;
+      --mint-border: #b8dfd8;
+      --paper-bg: #f8faf9;
+      --ink-dark: #0f172a;
+      --ink-muted: #475569;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      background: var(--exhibit-bg);
+      color: var(--exhibit-text);
+      overflow: hidden;
+      line-height: 1.5;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 99px;
+    }
+
+    /* ==========================================================================
+       2. TOP STEPPER BAR (Global Progress & Panelist Demo Jump)
+       ========================================================================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: rgba(11, 17, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--exhibit-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      z-index: 100;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      box-shadow: 0 0 10px #2dd4bf;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px;
+    }
+    .stepper::-webkit-scrollbar { display: none; }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--exhibit-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .step-btn.active {
+      background: #0f4c5c;
+      color: #e6f4f1;
+      border-color: #2dd4bf;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.25);
+    }
+
+    .step-btn.completed {
+      color: #5eead4;
+      background: rgba(45, 212, 191, 0.1);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 0.65rem;
+    }
+
+    .step-btn.active .step-num {
+      background: #2dd4bf;
+      color: #0b1117;
+    }
+
+    .step-label {
+      display: none;
+    }
+
+    .top-reset-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .top-reset-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       3. MAIN RESPONSIVE SHELL (Mobile Fullscreen vs Desktop Booth Exhibit)
+       ========================================================================== */
+    .app-shell {
+      position: fixed;
+      top: 52px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .phone-stage-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Simulated Phone Status Bar (visible on desktop frame & Tap 1) */
+    .phone-status-bar {
+      height: 30px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 30;
+      flex-shrink: 0;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .phone-status-bar.light-mode {
+      background: #f8faf9;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+    }
+
+    .phone-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .stage.active {
+      display: flex;
+      animation: fadeInStage 0.28s ease;
+    }
+
+    @keyframes fadeInStage {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Desktop Exhibit Side Panel (hidden on mobile < 960px) */
+    .exhibit-panel {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .step-label { display: inline; }
+    }
+
+    @media (min-width: 960px) {
+      .top-bar {
+        padding: 0 24px;
+      }
+
+      .app-shell {
+        padding: 20px 32px;
+        gap: 32px;
+        max-width: 1280px;
+        margin: 0 auto;
+        align-items: center;
+      }
+
+      .phone-stage-wrapper {
+        width: auto;
+        flex: 0 0 400px;
+        height: min(760px, calc(100vh - 92px));
+      }
+
+      .phone-frame {
+        width: 390px;
+        height: 100%;
+        border-radius: 40px;
+        border: 8px solid #1e293b;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+
+      .exhibit-panel {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        max-width: 540px;
+        height: min(760px, calc(100vh - 92px));
+        background: var(--exhibit-panel);
+        border: 1px solid var(--exhibit-border);
+        border-radius: 24px;
+        padding: 26px;
+        overflow-y: auto;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    /* Exhibit Panel Typography & Cards */
+    .exhibit-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.12);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+      margin-bottom: 12px;
+    }
+
+    .exhibit-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .exhibit-desc {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .policy-box {
+      background: rgba(15, 76, 92, 0.28);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .policy-box h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5eead4;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .policy-box p {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+
+    .exhibit-meta-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--exhibit-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .exhibit-meta-card strong {
+      color: #f8fafc;
+    }
+
+    .exhibit-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--exhibit-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .booth-reset-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .booth-reset-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       4. MOBILE INLINE "X-RAY REALITY CHECK" BANNER
+       ========================================================================== */
+    .xray-banner {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: var(--radius-md);
+      color: #f1f5f9;
+      overflow: hidden;
+      margin: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .xray-toggle {
+      width: 100%;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #5eead4;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .xray-body {
+      display: none;
+      padding: 0 14px 12px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 10px;
+    }
+
+    .xray-banner.open .xray-body {
+      display: block;
+    }
+
+    @media (min-width: 960px) {
+      .mobile-only-xray {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       5. TAP 1: DOOMSCROLLING (Simulated TikTok/Reels FYP)
+       ========================================================================== */
+    #stage-1 {
+      background: #000;
+      overflow: hidden;
+    }
+
+    .fyp-header-overlay {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      z-index: 20;
+      pointer-events: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .fyp-tab-muted { color: rgba(255, 255, 255, 0.6); }
+    .fyp-tab-active {
+      color: #fff;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 3px;
+    }
+
+    .fyp-feed {
+      height: 100%;
+      width: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .fyp-feed::-webkit-scrollbar { display: none; }
+
+    .fyp-post {
+      height: 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding: 16px 64px 22px 16px;
+    }
+
+    /* Rich CSS/SVG Animated Post Backgrounds */
+    .post-bg-1 {
+      background: radial-gradient(circle at 25% 25%, #ea580c 0%, #9a3412 45%, #1c1917 100%);
+    }
+    .post-bg-2 {
+      background: linear-gradient(155deg, #1e3a8a 0%, #312e81 48%, #0f172a 100%);
+    }
+    .post-bg-3 {
+      background: radial-gradient(circle at 75% 20%, #78350f 0%, #451a03 45%, #0c0a09 100%);
+    }
+    .post-bg-4 {
+      background: radial-gradient(circle at 50% 28%, #9333ea 0%, #4c1d95 42%, #090314 100%);
+    }
+
+    .post-visual-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 28px 180px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .visual-sticker-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 22px;
+      padding: 20px 22px;
+      max-width: 280px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .visual-emoji-hero {
+      font-size: 3.4rem;
+      line-height: 1;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.35));
+    }
+
+    .visual-badge-pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .visual-big-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+
+    .visual-sub-text {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.85);
+      margin-top: 6px;
+    }
+
+    /* Flashy Gambling Ad Visual (Post 4) */
+    .ad-flash-card {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.2), rgba(147, 51, 234, 0.35));
+      border: 2px solid #fbbf24;
+      border-radius: 22px;
+      padding: 18px 20px;
+      max-width: 295px;
+      box-shadow: 0 0 35px rgba(251, 191, 36, 0.35), 0 0 60px rgba(168, 85, 247, 0.35);
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+
+    .ad-money-pill {
+      display: inline-block;
+      background: #fbbf24;
+      color: #1e1b4b;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .ad-amount-highlight {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #fde047;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+      margin: 4px 0;
+    }
+
+    /* Right-side TikTok Interaction Rail */
+    .fyp-actions {
+      position: absolute;
+      right: 10px;
+      bottom: 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 15;
+    }
+
+    .fyp-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      transition: transform 0.15s ease;
+    }
+
+    .fyp-action-btn:active {
+      transform: scale(1.22);
+    }
+
+    .fyp-action-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .fyp-action-btn.liked .fyp-action-icon {
+      background: rgba(239, 68, 68, 0.25);
+      color: #ff3b5c;
+    }
+
+    /* Post Caption & Sound Ticker */
+    .fyp-meta {
+      position: relative;
+      z-index: 15;
+    }
+
+    .fyp-handle {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sponsored-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #fde68a;
+    }
+
+    .fyp-caption {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.94);
+      line-height: 1.4;
+      margin-bottom: 8px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .fyp-sound {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 8px;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.75);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 4px 12px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      animation: bounceDown 1.8s infinite;
+      z-index: 16;
+      white-space: nowrap;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 4px); }
+    }
+
+    /* Pulsing Gambling Ad CTA */
+    .ad-cta-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #f59e0b);
+      color: #1e1b4b;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.01em;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.65);
+      animation: pulseCta 1.6s infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    @keyframes pulseCta {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(251, 191, 36, 0.55); }
+      50% { transform: scale(1.025); box-shadow: 0 0 32px rgba(251, 191, 36, 0.9); }
+    }
+
+    /* ==========================================================================
+       6. TAP 2: CLICKING THE AD (Self-Declared Age Gate)
+       ========================================================================== */
+    #stage-2 {
+      background: var(--casino-bg);
+      position: relative;
+    }
+
+    .mock-casino-bg {
+      padding: 18px 16px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: filter 0.25s ease;
+    }
+
+    .mock-casino-bg.blurred {
+      filter: blur(7px) brightness(0.6);
+      pointer-events: none;
+    }
+
+    .casino-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .casino-logo {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #fbbf24;
+      letter-spacing: 0.04em;
+    }
+
+    .casino-bonus-pill {
+      background: linear-gradient(90deg, #ec4899, #9333ea);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+
+    .jackpot-banner {
+      background: linear-gradient(135deg, #2e1065, #581c87);
+      border: 2px solid #fbbf24;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.25);
+    }
+
+    .jackpot-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .jackpot-counter {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 15px #fbbf24;
+      margin-top: 4px;
+    }
+
+    .mock-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mock-game-tile {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 16px 8px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .mock-game-tile span {
+      display: block;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    /* Age Gate Modal */
+    .age-gate-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 4, 20, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 25;
+    }
+
+    .age-gate-modal {
+      background: #1a1033;
+      border: 2px solid #fbbf24;
+      border-radius: 22px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 330px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .age-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.16);
+      border: 2px solid #fbbf24;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .age-gate-modal h3 {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .age-gate-modal p {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .btn-age-yes {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.5);
+      margin-bottom: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-age-yes:active { transform: scale(0.98); }
+
+    .btn-age-no {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-decoration: underline;
+      padding: 6px 12px;
+    }
+
+    .ironic-exit-note {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      font-size: 0.78rem;
+      color: #fef3c7;
+      text-align: left;
+    }
+
+    /* Mechanism Exposed Drawer (Tap 2) */
+    .exposed-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 23, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .exposed-overlay.visible {
+      display: flex;
+      animation: fadeInStage 0.25s ease;
+    }
+
+    .exposed-card {
+      background: #0f172a;
+      border: 1px solid #2dd4bf;
+      border-radius: 22px;
+      padding: 20px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .exposed-tag {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .exposed-card h3 {
+      font-size: 1.12rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .exposed-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .exposed-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .exposed-stat strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #f87171;
+      margin-bottom: 2px;
+    }
+
+    .exposed-card p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary-teal {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: #0f4c5c;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 1px solid #2dd4bf;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary-teal:hover {
+      background: #16697a;
+    }
+
+    /* ==========================================================================
+       7. TAP 3: E-WALLET ACCESS (Frictionless Cash-In)
+       ========================================================================== */
+    #stage-3 {
+      background: #140826;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .deposit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .deposit-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .balance-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 10px;
+      border-radius: 99px;
+      color: #fde68a;
+    }
+
+    .bonus-lure-banner {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), rgba(236, 72, 153, 0.22));
+      border: 1px dashed #fbbf24;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .amount-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px 10px;
+      color: #fff;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .amount-chip .amt-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .amount-chip .amt-bonus {
+      display: block;
+      font-size: 0.68rem;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    .amount-chip.selected {
+      background: rgba(124, 58, 237, 0.35);
+      border-color: #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.28);
+    }
+
+    .payment-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pay-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .pay-option.selected {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.12);
+      color: #fff;
+    }
+
+    .pay-badge {
+      font-size: 0.66rem;
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .dark-pattern-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dp-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-deposit-now {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 0 26px rgba(34, 197, 94, 0.45);
+      margin-top: 4px;
+    }
+
+    /* Pause Simulation Transition Overlay */
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      background: #0f172a;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+    }
+
+    .pause-overlay.visible {
+      display: flex;
+      animation: fadeInStage 0.25s ease;
+    }
+
+    .pause-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(45, 212, 191, 0.15);
+      border: 2px solid #2dd4bf;
+      color: #2dd4bf;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       8. TAP 4: PRIVATE RECEIPT (Zero-Data Self-Audit Calculator)
+       ========================================================================== */
+    #stage-4 {
+      background: var(--paper-bg);
+      color: var(--ink-dark);
+      padding: 16px 16px 32px;
+      gap: 14px;
+    }
+
+    .privacy-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      color: var(--teal-deep);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      text-align: center;
+    }
+
+    .stage-4-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      margin-bottom: 4px;
+    }
+
+    .stage-4-header p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .sample-toggle-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #eef2ff;
+      border: 1px dashed #6366f1;
+      color: #3730a3;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .audit-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .input-peso-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .peso-prefix {
+      position: absolute;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .audit-input {
+      width: 100%;
+      padding: 11px 12px 11px 30px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      background: #f8fafc;
+    }
+
+    .audit-input:focus {
+      outline: none;
+      border-color: var(--teal-deep);
+      background: #fff;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .preset-chip:hover {
+      background: var(--mint-soft);
+      border-color: var(--teal-deep);
+      color: var(--teal-deep);
+    }
+
+    .hours-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hours-slider {
+      flex: 1;
+      accent-color: var(--teal-deep);
+    }
+
+    .hours-num {
+      width: 68px;
+      padding: 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .self-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .check-item input {
+      margin-top: 2px;
+      accent-color: var(--teal-deep);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-generate-receipt {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--teal-deep);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 6px 18px rgba(15, 76, 92, 0.25);
+    }
+
+    /* Thermal Paper Receipt */
+    .receipt-wrapper {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .receipt-wrapper.visible {
+      display: flex;
+      animation: fadeInStage 0.35s ease;
+    }
+
+    .thermal-receipt {
+      background: #fffdf7;
+      color: #1e293b;
+      font-family: var(--font-mono);
+      padding: 22px 18px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      border-left: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    /* Serrated Thermal Paper Edges */
+    .thermal-receipt::before,
+    .thermal-receipt::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-size: 16px 10px;
+    }
+
+    .thermal-receipt::before {
+      top: -10px;
+      background-image: linear-gradient(135deg, transparent 50%, #fffdf7 50%),
+                        linear-gradient(225deg, transparent 50%, #fffdf7 50%);
+    }
+
+    .thermal-receipt::after {
+      bottom: -10px;
+      background-image: linear-gradient(315deg, transparent 50%, #fffdf7 50%),
+                        linear-gradient(45deg, transparent 50%, #fffdf7 50%);
+    }
+
+    .receipt-title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .receipt-sub {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    .receipt-divider {
+      border-top: 1.5px dashed #94a3b8;
+      margin: 12px 0;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+
+    .receipt-row.total {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .receipt-row.loss {
+      color: #dc2626;
+    }
+
+    .receipt-equiv-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .equiv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-family: var(--font-sans);
+    }
+
+    .equiv-item {
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.74rem;
+    }
+
+    .equiv-item strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      color: var(--teal-deep);
+      margin-top: 2px;
+    }
+
+    .reflection-box {
+      background: #f0fdfa;
+      border-left: 4px solid var(--teal-deep);
+      padding: 12px;
+      border-radius: 0 10px 10px 0;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      color: #134e4a;
+      line-height: 1.5;
+    }
+
+    .citation-callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.76rem;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .receipt-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+    }
+
+    .btn-clear-nums {
+      padding: 12px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       9. TAP 5: EXIT TOOLKIT (Advocacy Infographic & Interactive Urge Card)
+       ========================================================================== */
+    #stage-5 {
+      background: var(--paper-bg);
+      color: var(--ink-dark);
+      padding: 16px 16px 36px;
+      gap: 16px;
+    }
+
+    .toolkit-hero {
+      background: linear-gradient(135deg, #0f4c5c, #16697a);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px 18px;
+    }
+
+    .toolkit-hero span {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .toolkit-hero h2 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .toolkit-hero p {
+      font-size: 0.82rem;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+
+    .toolkit-module {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .module-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--mint-soft);
+      color: var(--teal-deep);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .module-header h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    /* Module 1: Platform Tabs */
+    .platform-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .plat-tab {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .plat-tab.active {
+      background: var(--teal-deep);
+      color: #fff;
+    }
+
+    .platform-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .platform-steps li {
+      font-size: 0.8rem;
+      color: #334155;
+      display: flex;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .step-bullet {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--teal-deep);
+    }
+
+    .btn-copy-action {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      color: var(--teal-deep);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-copy-action:hover {
+      background: #d1fae5;
+    }
+
+    /* Module 2: Friction Checklist */
+    .friction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .friction-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .friction-item input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--teal-deep);
+    }
+
+    .friction-item.checked {
+      background: var(--mint-soft);
+      border-color: var(--mint-border);
+      text-decoration: line-through;
+      color: #0f4c5c;
+    }
+
+    /* Module 3: PAGCOR Self-Exclusion */
+    .pagcor-highlight {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .pagcor-highlight h4 {
+      font-size: 0.86rem;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    .pagcor-highlight p {
+      font-size: 0.78rem;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .pagcor-steps-box {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    /* Module 4: Interactive Urge Card */
+    .urge-card {
+      background: linear-gradient(160deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .urge-timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .timer-ring {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+
+    .timer-ring svg {
+      transform: rotate(-90deg);
+      width: 78px;
+      height: 78px;
+    }
+
+    .timer-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 6;
+    }
+
+    .timer-ring-progress {
+      fill: none;
+      stroke: #2dd4bf;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-dasharray: 213.6;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .timer-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .timer-controls h4 {
+      font-size: 0.88rem;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .breath-cue {
+      font-size: 0.74rem;
+      color: #5eead4;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .timer-btn-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-timer {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #2dd4bf;
+      color: #0f172a;
+    }
+
+    .btn-timer.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    .shuffler-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .shuffler-output {
+      font-size: 0.82rem;
+      color: #fef3c7;
+      margin: 8px 0 10px;
+      min-height: 38px;
+      line-height: 1.45;
+    }
+
+    .btn-shuffle {
+      width: 100%;
+      padding: 9px;
+      border-radius: 9px;
+      background: rgba(45, 212, 191, 0.18);
+      border: 1px solid #2dd4bf;
+      color: #5eead4;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .trusted-msg-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 10px;
+      color: #f1f5f9;
+      font-size: 0.78rem;
+      resize: none;
+      margin-bottom: 8px;
+    }
+
+    .hotline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hotline-item {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+    }
+
+    .hotline-item strong {
+      display: block;
+      color: #5eead4;
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+
+    /* References Accordion & Footer */
+    .refs-accordion {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .refs-toggle {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .refs-body {
+      display: none;
+      padding: 0 14px 14px;
+      font-size: 0.74rem;
+      color: #475569;
+      line-height: 1.55;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+
+    .refs-accordion.open .refs-body { display: block; }
+
+    .refs-body ul {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .capstone-footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+      padding-top: 4px;
+    }
+
+    /* Toast Notification (replaces alert()) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #2dd4bf;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       GLOBAL TOP STEPPER BAR
+       ====================================================================== -->
+  <header class="top-bar" role="banner">
+    <div class="brand-pill">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>FYP → EXIT</span>
+    </div>
+
+    <nav class="stepper" aria-label="Intervention Stages">
+      <button class="step-btn active" data-step="1" onclick="goToStage(1)">
+        <span class="step-num">1</span><span class="step-label">FYP Feed</span>
+      </button>
+      <button class="step-btn" data-step="2" onclick="goToStage(2)">
+        <span class="step-num">2</span><span class="step-label">Age Gate</span>
+      </button>
+      <button class="step-btn" data-step="3" onclick="goToStage(3)">
+        <span class="step-num">3</span><span class="step-label">Cash-In</span>
+      </button>
+      <button class="step-btn" data-step="4" onclick="goToStage(4)">
+        <span class="step-num">4</span><span class="step-label">Receipt</span>
+      </button>
+      <button class="step-btn" data-step="5" onclick="goToStage(5)">
+        <span class="step-num">5</span><span class="step-label">Exit Toolkit</span>
+      </button>
+    </nav>
+
+    <button class="top-reset-btn" onclick="resetSession()" title="Wipe all numbers and restart">
+      ↺ Reset
+    </button>
+  </header>
+
+  <!-- ======================================================================
+       MAIN RESPONSIVE SHELL
+       ====================================================================== -->
+  <main class="app-shell">
+    <!-- INTERACTIVE SMARTPHONE FRAME -->
+    <div class="phone-stage-wrapper">
+      <div class="phone-frame" id="phoneFrame">
+        <!-- Simulated Phone Status Bar -->
+        <div class="phone-status-bar" id="phoneStatusBar">
+          <span id="statusTime">9:41</span>
+          <div class="status-icons">
+            <span>5G</span>
+            <span>📶</span>
+            <span>🔋 88%</span>
+          </div>
+        </div>
+
+        <div class="phone-viewport">
+
+          <!-- ==============================================================
+               TAP 1: DOOMSCROLLING (Simulated Social Media FYP)
+               ============================================================== -->
+          <section class="stage active" id="stage-1" aria-label="Tap 1: Simulated Social Media Feed">
+            <div class="fyp-header-overlay">
+              <span class="fyp-tab-muted">Following</span>
+              <span class="fyp-tab-active">For You</span>
+            </div>
+
+            <div class="fyp-feed" id="fypFeed">
+              <!-- POST 1: @kolehiyoeats -->
+              <article class="fyp-post post-bg-1">
+                <div class="post-visual-center">
+                  <div class="visual-sticker-card">
+                    <div class="visual-emoji-hero">🍚🥟🥤</div>
+                    <span class="visual-badge-pill">₱65 BUDGET MEAL</span>
+                    <div class="visual-big-text">Petsa de Peligro Survival Combo</div>
+                    <div class="visual-sub-text">Siomai Rice + Extra Chili Oil + Gulaman</div>
+                  </div>
+                </div>
+
+                <div class="fyp-actions">
+                  <button class="fyp-action-btn" onclick="toggleLike(this, 14200)">
+                    <span class="fyp-action-icon">♥</span>
+                    <span class="like-count">14.2K</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Simulated feed — keep scrolling!')">
+                    <span class="fyp-action-icon">💬</span>
+                    <span>318</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Simulated share')">
+                    <span class="fyp-action-icon">↗</span>
+                    <span>1.1K</span>
+                  </button>
+                </div>
+
+                <div class="fyp-meta">
+                  <div class="fyp-handle">@kolehiyoeats</div>
+                  <p class="fyp-caption">Petsa de peligro survival guide: ₱65 siomai rice + gulaman combo near campus 🍚🔥 #CollegeLifePH #TipidTips</p>
+                  <div class="fyp-sound">🎵 Original Sound — kolehiyoeats</div>
+                </div>
+
+                <div class="scroll-hint">Swipe / Scroll up for next video ↓</div>
+              </article>
+
+              <!-- POST 2: @commuterdiaries.ph -->
+              <article class="fyp-post post-bg-2">
+                <div class="post-visual-center">
+                  <div class="visual-sticker-card">
+                    <div class="visual-emoji-hero">🚌🚦💀</div>
+                    <span class="visual-badge-pill">7:20 AM • ESPAÑA BLVD</span>
+                    <div class="visual-big-text">7:30 AM Class vs. Manila Traffic</div>
+                    <div class="visual-sub-text">"Kuya, para po—takbo na lang ako!"</div>
+                  </div>
+                </div>
+
+                <div class="fyp-actions">
+                  <button class="fyp-action-btn" onclick="toggleLike(this, 38900)">
+                    <span class="fyp-action-icon">♥</span>
+                    <span class="like-count">38.9K</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Simulated feed — keep scrolling!')">
+                    <span class="fyp-action-icon">💬</span>
+                    <span>942</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Simulated share')">
+                    <span class="fyp-action-icon">↗</span>
+                    <span>4.8K</span>
+                  </button>
+                </div>
+
+                <div class="fyp-meta">
+                  <div class="fyp-handle">@commuterdiaries.ph</div>
+                  <p class="fyp-caption">POV: 7:30 AM class pero 7:20 AM ka pa lang nasa jeep pa-España 💀🚌 #CommuterPH #ManilaTraffic</p>
+                  <div class="fyp-sound">🎵 Trending Audio — Rush Hour Beats</div>
+                </div>
+
+                <div class="scroll-hint">Keep scrolling ↓</div>
+              </article>
+
+              <!-- POST 3: @studywithmika -->
+              <article class="fyp-post post-bg-3">
+                <div class="post-visual-center">
+                  <div class="visual-sticker-card">
+                    <div class="visual-emoji-hero">☕📚💻</div>
+                    <span class="visual-badge-pill">1:42 AM • THESIS MODE</span>
+                    <div class="visual-big-text">3 Chapters Left Before Defense</div>
+                    <div class="visual-sub-text">Iced Spanish Latte + Lo-fi Beats</div>
+                  </div>
+                </div>
+
+                <div class="fyp-actions">
+                  <button class="fyp-action-btn" onclick="toggleLike(this, 9600)">
+                    <span class="fyp-action-icon">♥</span>
+                    <span class="like-count">9.6K</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Simulated feed — keep scrolling!')">
+                    <span class="fyp-action-icon">💬</span>
+                    <span>204</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Simulated share')">
+                    <span class="fyp-action-icon">↗</span>
+                    <span>610</span>
+                  </button>
+                </div>
+
+                <div class="fyp-meta">
+                  <div class="fyp-handle">@studywithmika</div>
+                  <p class="fyp-caption">Late night thesis grind + iced coffee check ☕📚 3 chapters left! #CapstonePH #StudyTok</p>
+                  <div class="fyp-sound">🎵 Chill Study Lo-Fi — Midnight Desk</div>
+                </div>
+
+                <div class="scroll-hint">One more scroll ↓</div>
+              </article>
+
+              <!-- POST 4: GAMBLING INFLUENCER AD -->
+              <article class="fyp-post post-bg-4" id="gamblingAdPost">
+                <div class="post-visual-center" style="padding-bottom: 240px;">
+                  <div class="ad-flash-card">
+                    <span class="ad-money-pill">🔥 INSTANT CASHOUT LEGIT</span>
+                    <div class="visual-emoji-hero" style="font-size: 2.6rem;">💰🎰⚡</div>
+                    <div class="ad-amount-highlight">₱100 → ₱2,500</div>
+                    <div class="visual-sub-text" style="color: #fef3c7; font-weight: 700;">
+                      "10 mins lang habang nasa break! Easy baon multiplier!"
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fyp-actions" style="bottom: 185px;">
+                  <button class="fyp-action-btn" onclick="toggleLike(this, 52400)">
+                    <span class="fyp-action-icon">♥</span>
+                    <span class="like-count">52.4K</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Comments are often filtered or bot-boosted on gambling ads.')">
+                    <span class="fyp-action-icon">💬</span>
+                    <span>1.8K</span>
+                  </button>
+                  <button class="fyp-action-btn" onclick="showToast('Tap the gold button below to see what happens next.')">
+                    <span class="fyp-action-icon">↗</span>
+                    <span>9.2K</span>
+                  </button>
+                </div>
+
+                <div class="fyp-meta">
+                  <!-- Mobile-only collapsible X-Ray Reality Check -->
+                  <div class="xray-banner mobile-only-xray" style="margin: 0 0 10px 0;">
+                    <button class="xray-toggle" onclick="this.parentElement.classList.toggle('open')">
+                      <span>🔍 X-Ray Reality Check: Algorithmic Push</span>
+                      <span>▾</span>
+                    </button>
+                    <div class="xray-body">
+                      Youth rarely search for gambling sites—algorithms inject them into everyday feeds. Portraying gambling as easy income or appealing to youth violates <strong>ASC Circular No. 2025-010</strong> and <strong>PAGCOR guidelines</strong>.
+                    </div>
+                  </div>
+
+                  <div class="fyp-handle">
+                    @kuya.jayslifestyle
+                    <span class="sponsored-tag">Sponsored • Paid Partnership</span>
+                  </div>
+                  <p class="fyp-caption">How I turned my ₱100 baon into ₱2,500 in 10 mins?! 💰🎰 Legit cash-out agad! Link below 👇 #SideHustlePH #EasyMoney #ScatterPH</p>
+                  <button class="ad-cta-btn" onclick="goToStage(2)">
+                    DOUBLE YOUR BUDGET — PLAY NOW 🎰 →
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               TAP 2: CLICKING THE AD (Self-Declared Age Gate)
+               ============================================================== -->
+          <section class="stage" id="stage-2" aria-label="Tap 2: Self-Declared Age Gate">
+            <div class="mock-casino-bg blurred" id="mockCasinoBg">
+              <div class="casino-header">
+                <div class="casino-logo">⚡ MEGA-SPIN PH</div>
+                <span class="casino-bonus-pill">200% WELCOME BONUS</span>
+              </div>
+
+              <div class="jackpot-banner">
+                <div class="jackpot-label">LIVE GRAND JACKPOT</div>
+                <div class="jackpot-counter" id="jackpotCounter">₱14,829,450.25</div>
+              </div>
+
+              <div class="mock-slots-grid">
+                <div class="mock-game-tile"><span>🎰</span>Super Scatter</div>
+                <div class="mock-game-tile"><span>🎲</span>Color Game</div>
+                <div class="mock-game-tile"><span>💎</span>Mega Mines</div>
+                <div class="mock-game-tile"><span>🃏</span>Lucky Tongits</div>
+                <div class="mock-game-tile"><span>🎡</span>Spin & Win</div>
+                <div class="mock-game-tile"><span>⚡</span>Crash 100x</div>
+              </div>
+            </div>
+
+            <!-- Self-Declared Age Gate Modal -->
+            <div class="age-gate-overlay" id="ageGateOverlay">
+              <div class="age-gate-modal">
+                <div class="age-badge">21+</div>
+                <h3>Age Verification Required</h3>
+                <p>Are you 21 years old or older?</p>
+
+                <button class="btn-age-yes" onclick="unlockAgeGate()">
+                  YES, I AM 21+
+                </button>
+                <button class="btn-age-no" onclick="showIronicExit()">
+                  No, exit
+                </button>
+
+                <div class="ironic-exit-note" id="ironicExitNote">
+                  <strong>Reality Check:</strong> In real life, closing the pop-up or refreshing lets any minor tap "Yes" immediately with zero block or device check.
+                  <button class="btn-primary-teal" style="margin-top: 10px; padding: 9px; font-size: 0.78rem;" onclick="unlockAgeGate()">
+                    Tap "Yes" to Continue Simulation →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mechanism Exposed Overlay (Triggers 0.2s after clicking Yes) -->
+            <div class="exposed-overlay" id="ageExposedOverlay">
+              <div class="exposed-card">
+                <span class="exposed-tag">Mechanism Exposed: Zero-Friction Age Gate</span>
+                <h3>Access granted in 1 tap. No ID checked.</h3>
+
+                <div class="exposed-stat-row">
+                  <div class="exposed-stat"><strong>0</strong>ID Uploads</div>
+                  <div class="exposed-stat"><strong>0</strong>Selfie Checks</div>
+                  <div class="exposed-stat"><strong>0.2s</strong>Time to Enter</div>
+                </div>
+
+                <p>
+                  While <strong>PAGCOR</strong> restricts online gambling to adults aged 21 and above, self-declared age gates and offshore mirror sites let minors and college students bypass real Know-Your-Customer (KYC) verification (<strong>Superio &amp; Aranas, 2025</strong>)—exposing the gap between regulation and enforcement.
+                </p>
+
+                <button class="btn-primary-teal" onclick="goToStage(3)">
+                  See What Happens Next →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               TAP 3: E-WALLET ACCESS (Frictionless Cash-In)
+               ============================================================== -->
+          <section class="stage" id="stage-3" aria-label="Tap 3: Frictionless E-Wallet Deposit">
+            <div class="deposit-header">
+              <h2>⚡ INSTANT DEPOSIT</h2>
+              <span class="balance-pill">Bal: ₱0.00</span>
+            </div>
+
+            <div class="bonus-lure-banner">
+              <span>🎁 First Cash-In Lure:</span>
+              <span id="bonusLureText">Instant Bonus +₱150!</span>
+            </div>
+
+            <div>
+              <div style="font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-bottom: 8px;">SELECT QUICK AMOUNT</div>
+              <div class="amount-grid">
+                <button class="amount-chip" data-amt="100" onclick="selectDepositAmount(100, this)">
+                  <span class="amt-val">₱100</span>
+                  <span class="amt-bonus">+₱50 Bonus</span>
+                </button>
+                <button class="amount-chip selected" data-amt="300" onclick="selectDepositAmount(300, this)">
+                  <span class="amt-val">₱300</span>
+                  <span class="amt-bonus">+₱150 Bonus</span>
+                </button>
+                <button class="amount-chip" data-amt="500" onclick="selectDepositAmount(500, this)">
+                  <span class="amt-val">₱500</span>
+                  <span class="amt-bonus">+₱250 Bonus</span>
+                </button>
+                <button class="amount-chip" data-amt="1000" onclick="selectDepositAmount(1000, this)">
+                  <span class="amt-val">₱1,000</span>
+                  <span class="amt-bonus">+₱500 Bonus</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-bottom: 8px;">PAYMENT CHANNEL</div>
+              <div class="payment-methods">
+                <button class="pay-option selected" onclick="selectPayMethod(this)">
+                  <span>📱 E-Wallet Express (Instant)</span>
+                  <span class="pay-badge">RECOMMENDED</span>
+                </button>
+                <button class="pay-option" onclick="selectPayMethod(this)">
+                  <span>🔳 QR Ph Fast Transfer</span>
+                  <span class="pay-badge">SCAN &amp; GO</span>
+                </button>
+                <button class="pay-option" onclick="selectPayMethod(this)">
+                  <span>🏦 Online Banking Direct</span>
+                  <span class="pay-badge">INSTANT</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="dark-pattern-pills">
+              <span class="dp-pill">⚡ 0-Second Processing</span>
+              <span class="dp-pill">No Waiting Period</span>
+              <span class="dp-pill">No Spending Limit Warning</span>
+            </div>
+
+            <button class="btn-deposit-now" id="depositNowBtn" onclick="triggerPauseSimulation()">
+              DEPOSIT ₱300 NOW →
+            </button>
+
+            <!-- Mobile-only X-Ray Reality Check -->
+            <div class="xray-banner mobile-only-xray" style="margin: 4px 0 0 0;">
+              <button class="xray-toggle" onclick="this.parentElement.classList.toggle('open')">
+                <span>🔍 X-Ray Reality Check: Frictionless UX</span>
+                <span>▾</span>
+              </button>
+              <div class="xray-body">
+                Gambling UX eliminates cooling-off delays and loss warnings. Even after <strong>BSP Memorandum No. M-2025-029</strong> ordered e-wallets to remove in-app gambling links, external browser links and QR transfers still allow cashing in within seconds.
+              </div>
+            </div>
+
+            <!-- PAUSE SIMULATION OVERLAY -->
+            <div class="pause-overlay" id="pauseOverlay">
+              <div class="pause-icon">⏸</div>
+              <span class="exhibit-kicker" style="margin-bottom: 10px;">Simulation Paused</span>
+              <h3 style="font-size: 1.25rem; color: #fff; margin-bottom: 10px;">Notice how fast that was?</h3>
+              <p style="font-size: 0.85rem; color: #cbd5e1; max-width: 300px; margin-bottom: 20px;">
+                From mindless scrolling to an instant ₱300 cash-in in under 15 seconds—with zero ID check and zero pause. Let's step out of the casino skin and look at the real numbers privately.
+              </p>
+              <button class="btn-primary-teal" style="max-width: 280px;" onclick="goToStage(4)">
+                Open Private Receipt (Tap 4) →
+              </button>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               TAP 4: PRIVATE RECEIPT (Zero-Data Self-Audit Calculator)
+               ============================================================== -->
+          <section class="stage" id="stage-4" aria-label="Tap 4: Private Receipt Self-Audit">
+            <div class="privacy-badge">
+              🔒 100% Private • Zero Data Saved • Processed Only on This Screen
+            </div>
+
+            <div class="stage-4-header">
+              <h2>Your Private 30-Day Receipt</h2>
+              <p>Estimate your real cash-ins, cash-outs, and time spent over the past 30 days. Nothing is recorded or sent anywhere.</p>
+            </div>
+
+            <button class="sample-toggle-btn" onclick="loadSampleProfile()">
+              ✨ Just exploring? Load a sample student 30-day profile
+            </button>
+
+            <div class="audit-card" id="auditFormCard">
+              <!-- Cash-Ins -->
+              <div class="field-group">
+                <label for="cashInInput">1. Total Cash-Ins (Past 30 Days)</label>
+                <div class="input-peso-wrap">
+                  <span class="peso-prefix">₱</span>
+                  <input type="number" id="cashInInput" class="audit-input" min="0" step="50" placeholder="0" />
+                </div>
+                <div class="preset-chips">
+                  <button class="preset-chip" onclick="setCashIn(500)">₱500</button>
+                  <button class="preset-chip" onclick="setCashIn(1500)">₱1,500</button>
+                  <button class="preset-chip" onclick="setCashIn(3000)">₱3,000</button>
+                  <button class="preset-chip" onclick="setCashIn(5000)">₱5,000</button>
+                </div>
+              </div>
+
+              <!-- Cash-Outs -->
+              <div class="field-group">
+                <label for="cashOutInput">2. Total Cash-Outs / Withdrawals (Past 30 Days)</label>
+                <div class="input-peso-wrap">
+                  <span class="peso-prefix">₱</span>
+                  <input type="number" id="cashOutInput" class="audit-input" min="0" step="50" placeholder="0" />
+                </div>
+              </div>
+
+              <!-- Hours Spent -->
+              <div class="field-group">
+                <label for="hoursInput">3. Estimated Hours Spent Gambling (Past 30 Days)</label>
+                <div class="hours-row">
+                  <input type="range" id="hoursSlider" class="hours-slider" min="0" max="120" value="0" oninput="syncHours(this.value)" />
+                  <input type="number" id="hoursInput" class="hours-num" min="0" max="720" value="0" oninput="syncHours(this.value)" />
+                </div>
+              </div>
+
+              <!-- Private Self-Check -->
+              <div class="field-group">
+                <label>4. Quick Private Self-Check (Tap any that apply)</label>
+                <div class="self-check-list">
+                  <label class="check-item">
+                    <input type="checkbox" class="self-check-box" />
+                    <span>I bet again to try winning back money I lost</span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" class="self-check-box" />
+                    <span>I used money meant for meals, fare, bills, or school</span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" class="self-check-box" />
+                    <span>I kept my betting habits hidden from family or friends</span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" class="self-check-box" />
+                    <span>I felt stressed, irritable, or preoccupied when not playing</span>
+                  </label>
+                </div>
+              </div>
+
+              <button class="btn-generate-receipt" onclick="generateReceipt()">
+                Generate My Private Receipt
+              </button>
+            </div>
+
+            <!-- GENERATED THERMAL RECEIPT -->
+            <div class="receipt-wrapper" id="receiptWrapper">
+              <div class="thermal-receipt">
+                <div class="receipt-title">THE REAL RECEIPT</div>
+                <div class="receipt-sub">30-DAY PRIVATE SELF-AUDIT • ZERO DATA SAVED</div>
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-row">
+                  <span>TOTAL CASH-IN</span>
+                  <span id="recCashIn">₱0</span>
+                </div>
+                <div class="receipt-row">
+                  <span>TOTAL CASH-OUT</span>
+                  <span id="recCashOut">₱0</span>
+                </div>
+                <div class="receipt-row total loss" id="recNetRow">
+                  <span id="recNetLabel">NET LOSS</span>
+                  <span id="recNetVal">₱0</span>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-row">
+                  <span>TIME SPENT</span>
+                  <span id="recHours">0 hrs</span>
+                </div>
+                <div class="receipt-row" style="font-size: 0.72rem; color: #64748b;">
+                  <span>8-HR SCHOOL/WORK DAYS</span>
+                  <span id="recWorkDays">0.0 days</span>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-equiv-title" id="equivTitle">WHAT THIS NET LOSS EQUALS IN STUDENT EXPENSES:</div>
+                <div class="equiv-grid">
+                  <div class="equiv-item">
+                    🍛 Campus Meals (₱85)
+                    <strong id="eqMeals">0 meals</strong>
+                  </div>
+                  <div class="equiv-item">
+                    🚌 Jeepney Rides (₱15)
+                    <strong id="eqRides">0 rides</strong>
+                  </div>
+                  <div class="equiv-item">
+                    📱 Data Promos (₱99)
+                    <strong id="eqData">0 promos</strong>
+                  </div>
+                  <div class="equiv-item">
+                    🏠 Monthly Dorm (₱4k)
+                    <strong id="eqRent">0%</strong>
+                  </div>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="reflection-box" id="reflectionFeedback">
+                  <!-- Dynamically populated non-judgmental feedback -->
+                </div>
+              </div>
+
+              <div class="citation-callout">
+                <strong>Why this works:</strong> Personalized, non-judgmental feedback on actual gambling spending and behavior has been shown to help college students reduce gambling frequency and related harm (<strong>Martens et al., 2015</strong>).
+              </div>
+
+              <div class="receipt-actions">
+                <button class="btn-clear-nums" onclick="clearAuditNumbers()">Clear My Numbers</button>
+                <button class="btn-primary-teal" onclick="goToStage(5)">Open Exit Toolkit (Tap 5) →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==============================================================
+               TAP 5: EXIT TOOLKIT (Visual Guide + Interactive Urge Card)
+               ============================================================== -->
+          <section class="stage" id="stage-5" aria-label="Tap 5: Exit Toolkit">
+            <div class="toolkit-hero">
+              <span>Tap 5 • Actionable Exit Toolkit</span>
+              <h2>Take Back Your Feed, Money &amp; Time</h2>
+              <p>Small friction steps you can set up on your phone right now—no lectures, just practical tools.</p>
+            </div>
+
+            <!-- MODULE 1: CLEAN YOUR ALGORITHM -->
+            <div class="toolkit-module">
+              <div class="module-header">
+                <div class="module-num">1</div>
+                <h3>Clean Your Algorithm (Reset Ads &amp; Mute)</h3>
+              </div>
+
+              <div class="platform-tabs">
+                <button class="plat-tab active" onclick="switchPlatform('tiktok', this)">TikTok</button>
+                <button class="plat-tab" onclick="switchPlatform('meta', this)">FB / IG</button>
+                <button class="plat-tab" onclick="switchPlatform('youtube', this)">YouTube</button>
+              </div>
+
+              <ul class="platform-steps" id="platformStepsList">
+                <!-- Populated by JS -->
+              </ul>
+
+              <button class="btn-copy-action" onclick="copyBlockedKeywords()">
+                📋 Copy Blocked Keywords List
+              </button>
+            </div>
+
+            <!-- MODULE 2: ADD FRICTION TO MONEY & BROWSER -->
+            <div class="toolkit-module">
+              <div class="module-header">
+                <div class="module-num">2</div>
+                <h3>Add Friction to Your Money &amp; Browser</h3>
+              </div>
+
+              <div class="friction-list">
+                <label class="friction-item">
+                  <input type="checkbox" onchange="this.parentElement.classList.toggle('checked', this.checked)" />
+                  <span><strong>Unlink saved e-wallets &amp; cards</strong> from browser autofill and gambling sites.</span>
+                </label>
+                <label class="friction-item">
+                  <input type="checkbox" onchange="this.parentElement.classList.toggle('checked', this.checked)" />
+                  <span><strong>Lower daily transfer limits</strong> inside your e-wallet security settings.</span>
+                </label>
+                <label class="friction-item">
+                  <input type="checkbox" onchange="this.parentElement.classList.toggle('checked', this.checked)" />
+                  <span><strong>Install a gambling site blocker:</strong> BetBlocker (free), Gamban, or NextDNS DNS-level filtering.</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- MODULE 3: PAGCOR SELF-EXCLUSION & UNDER-21 PROTECTION -->
+            <div class="toolkit-module">
+              <div class="module-header">
+                <div class="module-num">3</div>
+                <h3>PAGCOR Self-Exclusion &amp; Under-21 Protection</h3>
+              </div>
+
+              <div class="pagcor-highlight">
+                <h4>Under 21? You Are Legally Protected from Gambling.</h4>
+                <p>
+                  Philippine law prohibits anyone under 21 from gambling. Whether you are under 21 or an adult wanting a firm barrier, <strong>PAGCOR's Self-Exclusion Portal</strong> allows individuals (and family members) to formally bar access to licensed gaming venues and platforms.
+                </p>
+              </div>
+
+              <div class="pagcor-steps-box">
+                <strong>How to apply for PAGCOR Self-Exclusion:</strong><br />
+                1. Visit <strong>pagcor.ph/regulatory/responsible-gaming.php</strong><br />
+                2. Download &amp; complete the Self-Exclusion Application Form (6 months, 1 year, or 5 years).<br />
+                3. Submit with a valid ID via PAGCOR Responsible Gaming or email <strong>keepitfun@pagcor.ph</strong>.
+              </div>
+            </div>
+
+            <!-- MODULE 4: INTERACTIVE URGE CARD -->
+            <div class="urge-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <span style="font-size:0.66rem; font-weight:800; color:#5eead4; text-transform:uppercase; letter-spacing:0.08em;">Pocket Quit-App Companion</span>
+                  <h3 style="font-size:1.05rem; margin-top:2px;">🛡️ Interactive Urge Card</h3>
+                </div>
+              </div>
+
+              <!-- 90-Second Urge Wave Timer -->
+              <div class="urge-timer-wrap">
+                <div class="timer-ring">
+                  <svg viewBox="0 0 78 78">
+                    <circle class="timer-ring-bg" cx="39" cy="39" r="34"></circle>
+                    <circle class="timer-ring-progress" id="timerCircle" cx="39" cy="39" r="34"></circle>
+                  </svg>
+                  <div class="timer-text" id="timerDisplay">1:30</div>
+                </div>
+                <div class="timer-controls">
+                  <h4>90-Second Urge Wave</h4>
+                  <div class="breath-cue" id="breathCue">Inhale 4s • Hold 4s • Exhale 4s</div>
+                  <div class="timer-btn-row">
+                    <button class="btn-timer" id="timerStartBtn" onclick="toggleUrgeTimer()">Start Wave</button>
+                    <button class="btn-timer secondary" onclick="resetUrgeTimer()">Reset</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Replacement Activity Shuffler -->
+              <div class="shuffler-box">
+                <div style="font-size:0.74rem; font-weight:800; color:#cbd5e1;">INSTANT 5-MINUTE DISTRACTION</div>
+                <div class="shuffler-output" id="shufflerOutput">
+                  Drink a full glass of cold water &amp; put your phone in another room for 10 mins.
+                </div>
+                <button class="btn-shuffle" onclick="shuffleActivity()">
+                  🎲 Spin a Healthy Reset
+                </button>
+              </div>
+
+              <!-- Text a Trusted Person -->
+              <div>
+                <div style="font-size:0.74rem; font-weight:800; color:#cbd5e1; margin-bottom:6px;">TEXT A TRUSTED PERSON</div>
+                <textarea id="trustedMsgInput" class="trusted-msg-input" rows="3">Hey, I'm getting a strong urge to bet right now. Can we talk or hang out for a bit to help me pass it?</textarea>
+                <button class="btn-copy-action" style="background: rgba(45,212,191,0.16); color: #5eead4; border-color: #2dd4bf;" onclick="copyTrustedMessage()">
+                  📋 Copy Message to Clipboard
+                </button>
+              </div>
+
+              <!-- Real PH Support Hotlines -->
+              <div>
+                <div style="font-size:0.74rem; font-weight:800; color:#cbd5e1; margin-bottom:8px;">FREE &amp; CONFIDENTIAL SUPPORT (PH)</div>
+                <div class="hotline-list">
+                  <div class="hotline-item">
+                    <strong>PAGCOR Responsible Gaming Support</strong>
+                    Email: keepitfun@pagcor.ph • Self-Exclusion &amp; Help
+                  </div>
+                  <div class="hotline-item">
+                    <strong>NCMH Crisis Hotline (24/7)</strong>
+                    Luzon Landline: 1553 • Mobile: 0917-899-8727 / 0966-351-4518
+                  </div>
+                  <div class="hotline-item">
+                    <strong>Gamblers Anonymous Philippines</strong>
+                    Peer-led recovery support community for individuals affected by gambling
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- REFERENCES ACCORDION -->
+            <div class="refs-accordion" id="refsAccordion">
+              <button class="refs-toggle" onclick="this.parentElement.classList.toggle('open')">
+                <span>📚 Policy &amp; Research References</span>
+                <span>▾</span>
+              </button>
+              <div class="refs-body">
+                <ul>
+                  <li><strong>Ad Standards Council (ASC) Circular No. 2025-010:</strong> Prohibits gambling ads portraying betting as a reliable source of income or appealing to youth.</li>
+                  <li><strong>Bangko Sentral ng Pilipinas (BSP) Memorandum No. M-2025-029:</strong> Directs e-wallets and payment service providers to remove in-app gambling links and icons.</li>
+                  <li><strong>PAGCOR Responsible Gaming Guidelines:</strong> Restricts online gambling to adults aged 21+ and provides the Self-Exclusion Portal.</li>
+                  <li><strong>Superio &amp; Aranas (2025):</strong> Examines self-declared age gates, offshore mirror sites, and KYC enforcement gaps among Filipino youth.</li>
+                  <li><strong>Martens et al. (2015):</strong> Demonstrates that personalized feedback on actual gambling spending reduces gambling frequency and harm among college students.</li>
+                </ul>
+              </div>
+            </div>
+
+            <button class="booth-reset-btn" style="background: #fee2e2; color: #991b1b; border-color: #fca5a5;" onclick="resetSession()">
+              ↺ Restart Booth Demo (Wipe All Data)
+            </button>
+
+            <div class="capstone-footer">
+              Capstone Project Advocacy Intervention • Zero-Data Privacy Architecture<br />
+              [Insert University &amp; Capstone Team Names Here]
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         DESKTOP EXHIBIT & POLICY DECONSTRUCTION PANEL (>= 960px)
+         ====================================================================== -->
+    <aside class="exhibit-panel" aria-label="Exhibit and Policy Deconstruction Panel">
+      <div class="exhibit-kicker" id="exhibitKicker">TAP 1 OF 5 • ALGORITHMIC EXPOSURE</div>
+      <h1 class="exhibit-title" id="exhibitTitle">Doomscrolling &amp; Algorithmic Normalization</h1>
+      <p class="exhibit-desc" id="exhibitDesc">
+        Participants scroll through ordinary, relatable Filipino student content until a sponsored gambling influencer appears seamlessly in their feed.
+      </p>
+
+      <div class="policy-box">
+        <h4 id="exhibitPolicyHeading">⚖️ Policy &amp; UX Mechanism</h4>
+        <p id="exhibitPolicyText">
+          Young people rarely seek out gambling sites intentionally—social media algorithms push them into daily feeds. Portraying gambling as a way to double one's allowance violates <strong>Ad Standards Council (ASC) Circular No. 2025-010</strong> and <strong>PAGCOR guidelines</strong>, which prohibit depicting gambling as a reliable source of income or appealing to youth.
+        </p>
+      </div>
+
+      <div class="exhibit-meta-card" id="exhibitTip">
+        <strong>Booth Guide:</strong> Invite the participant to scroll down the simulated phone feed on the left until they encounter Post #4, then tap the pulsing gold button.
+      </div>
+
+      <div class="exhibit-footer">
+        <div style="font-size: 0.74rem; color: #94a3b8; display: flex; justify-content: space-between;">
+          <span>🔒 Zero-Data Mode Active</span>
+          <span>No cookies or localStorage used</span>
+        </div>
+        <button class="booth-reset-btn" onclick="resetSession()">
+          ↺ Reset for Next Participant
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Non-blocking Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       STATE MANAGEMENT (Zero-Data: Pure In-Memory Only)
+       ======================================================================== */
+    let currentStage = 1;
+    let selectedDeposit = 300;
+    let jackpotValue = 14829450.25;
+    let jackpotInterval = null;
+
+    // Urge Timer State
+    const URGE_DURATION = 90;
+    let urgeSecondsLeft = URGE_DURATION;
+    let urgeTimerInterval = null;
+    let urgeRunning = false;
+
+    const EXHIBIT_CONTENT = {
+      1: {
+        kicker: 'TAP 1 OF 5 • ALGORITHMIC EXPOSURE',
+        title: 'Doomscrolling & Algorithmic Normalization',
+        desc: 'Participants scroll through ordinary, relatable Filipino student content until a sponsored gambling influencer appears seamlessly in their feed.',
+        policyHeading: '⚖️ Policy & UX Mechanism',
+        policyText: 'Young people rarely seek out gambling sites intentionally—social media algorithms push them into daily feeds. Portraying gambling as a way to double one’s allowance violates <strong>Ad Standards Council (ASC) Circular No. 2025-010</strong> and <strong>PAGCOR guidelines</strong>, which prohibit depicting gambling as a reliable source of income or appealing to youth.',
+        tip: '<strong>Booth Guide:</strong> Scroll down the simulated phone feed on the left until Post #4 appears, then tap the pulsing gold button.'
+      },
+      2: {
+        kicker: 'TAP 2 OF 5 • ENFORCEMENT GAP',
+        title: 'The Self-Declared Age Gate',
+        desc: 'Clicking the ad redirects to a high-stimulation betting page guarded only by a single "Are you 21+?" pop-up—no ID upload, no selfie, no real check.',
+        policyHeading: '⚖️ Regulation vs. Enforcement',
+        policyText: 'While <strong>PAGCOR</strong> restricts online gambling to adults aged 21 and above, self-declared age gates and offshore mirror sites make it effortless for minors and college students to bypass Know-Your-Customer (KYC) checks (<strong>Superio &amp; Aranas, 2025</strong>).',
+        tip: '<strong>Booth Guide:</strong> Try tapping "YES, I AM 21+" (or even "No, exit") to see how quickly the barrier collapses.'
+      },
+      3: {
+        kicker: 'TAP 3 OF 5 • FRICTIONLESS CASH-IN',
+        title: 'E-Wallet Access & Dark Patterns',
+        desc: 'The deposit screen uses quick-select chips, bonus lures, and instant e-wallet/QR transfers—removing every moment of hesitation.',
+        policyHeading: '⚖️ BSP Policy & External Links',
+        policyText: 'Even after <strong>Bangko Sentral ng Pilipinas (BSP) Memorandum No. M-2025-029</strong> ordered e-wallets to remove in-app gambling links and icons, external browser links and QR transfers still allow users to cash in within seconds—with no waiting period or spending limit warnings.',
+        tip: '<strong>Booth Guide:</strong> Select an amount and tap "DEPOSIT NOW" to trigger the Pause Simulation reveal.'
+      },
+      4: {
+        kicker: 'TAP 4 OF 5 • PERSONALIZED FEEDBACK',
+        title: 'The Private Receipt (Zero-Data Audit)',
+        desc: 'Stepping out of the neon casino skin, participants can privately calculate their 30-day net loss and time spent—converted into everyday student expenses.',
+        policyHeading: '🔬 Evidence-Based Intervention',
+        policyText: 'Studies show that personalized, non-judgmental feedback on a student’s actual gambling spending helps reduce gambling frequency and related harm (<strong>Martens et al., 2015</strong>). All math runs strictly in temporary memory—nothing is saved.',
+        tip: '<strong>Booth Guide:</strong> Non-bettors can tap "Load a sample student 30-day profile" to preview the thermal receipt converter.'
+      },
+      5: {
+        kicker: 'TAP 5 OF 5 • IMMEDIATE ACTION',
+        title: 'Exit Toolkit & Pocket Urge Card',
+        desc: 'Instead of lecturing, the intervention ends with concrete tools participants can apply on their phones immediately to add friction and ride out urges.',
+        policyHeading: '🛡️ Multi-Layer Protection',
+        policyText: 'Combines algorithmic hygiene (muting keywords &amp; resetting ads), financial/browser friction (unlinking e-wallets &amp; DNS blockers), <strong>PAGCOR’s Self-Exclusion Portal</strong> (highlighting under-21 protection), and an interactive 90-second urge wave companion.',
+        tip: '<strong>Booth Guide:</strong> Test the 90-second Urge Timer, copy the blocked keywords list, and hit "Reset for Next Participant" when done.'
+      }
+    };
+
+    const PLATFORM_GUIDES = {
+      tiktok: [
+        'Open <strong>Profile → Menu (☰) → Settings and privacy</strong>.',
+        'Tap <strong>Content preferences → Refresh your For You feed</strong> to reset algorithmic recommendations.',
+        'Go to <strong>Filter keywords</strong> and paste the blocked gambling keywords list below.',
+        'Under <strong>Ads → Ad personalization</strong>, toggle off targeted interest ads.'
+      ],
+      meta: [
+        'Open <strong>Settings &amp; Privacy → Accounts Center → Ad Preferences</strong>.',
+        'Tap <strong>Ad Topics</strong>, search for <em>Gambling</em>, and select <strong>See Less</strong>.',
+        'Tap <strong>Advertisers you’ve seen</strong> and hide any betting or scatter pages.',
+        'On Instagram: <strong>Settings → Suggested Content → Specific words and phrases</strong> and paste the muted list.'
+      ],
+      youtube: [
+        'Tap your profile icon → <strong>Manage your Google Account → Data &amp; privacy</strong>.',
+        'Open <strong>My Ad Center → Customize Ads → Sensitive</strong>.',
+        'Toggle <strong>Limit Gambling Ads</strong> to ON.',
+        'On any gambling video/Short, tap <strong>⋮ → Don’t recommend channel</strong>.'
+      ]
+    };
+
+    const BLOCKED_KEYWORDS = 'scatter, sugal, casino, color game, online bet, slot, jackpot, easy money, cashout, bingo plus, sabong';
+
+    const HEALTHY_ACTIVITIES = [
+      'Drink a full glass of cold water & put your phone in another room for 10 mins.',
+      'Step outside for a 5-minute walk without your phone.',
+      'Message a friend or sibling about anything except money.',
+      'Do 15 squats or stretch your neck and shoulders for 2 minutes.',
+      'Put on your favorite playlist and clear your study desk.',
+      'Wash your face with cold water and take 5 slow, deep breaths.'
+    ];
+    let lastActivityIdx = 0;
+
+    /* ========================================================================
+       NAVIGATION & STAGE TRANSITIONS
+       ======================================================================== */
+    function goToStage(stageNum) {
+      currentStage = stageNum;
+
+      // Toggle active stage
+      document.querySelectorAll('.stage').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === stageNum);
+      });
+
+      // Update stepper buttons
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        const s = Number(btn.dataset.step);
+        btn.classList.toggle('active', s === stageNum);
+        btn.classList.toggle('completed', s < stageNum);
+      });
+
+      // Update phone status bar theme (light for Taps 4-5, dark for Taps 1-3)
+      const statusBar = document.getElementById('phoneStatusBar');
+      statusBar.classList.toggle('light-mode', stageNum >= 4);
+
+      // Update Desktop Exhibit Side Panel
+      const data = EXHIBIT_CONTENT[stageNum];
+      document.getElementById('exhibitKicker').textContent = data.kicker;
+      document.getElementById('exhibitTitle').textContent = data.title;
+      document.getElementById('exhibitDesc').textContent = data.desc;
+      document.getElementById('exhibitPolicyHeading').textContent = data.policyHeading;
+      document.getElementById('exhibitPolicyText').innerHTML = data.policyText;
+      document.getElementById('exhibitTip').innerHTML = data.tip;
+
+      // Stage-specific hooks
+      if (stageNum === 2) {
+        startJackpotCounter();
+      } else {
+        stopJackpotCounter();
+      }
+
+      if (stageNum === 3) {
+        document.getElementById('pauseOverlay').classList.remove('visible');
+      }
+
+      // Scroll stage to top
+      const activeStageEl = document.getElementById(`stage-${stageNum}`);
+      if (activeStageEl && stageNum !== 1) {
+        activeStageEl.scrollTop = 0;
+      }
+    }
+
+    /* ========================================================================
+       TAP 1: FYP INTERACTIONS
+       ======================================================================== */
+    function toggleLike(btn, baseCount) {
+      const liked = btn.classList.toggle('liked');
+      const countEl = btn.querySelector('.like-count');
+      const newCount = liked ? baseCount + 1 : baseCount;
+      countEl.textContent = (newCount / 1000).toFixed(1) + 'K';
+    }
+
+    /* ========================================================================
+       TAP 2: AGE GATE & JACKPOT COUNTER
+       ======================================================================== */
+    function startJackpotCounter() {
+      stopJackpotCounter();
+      const counterEl = document.getElementById('jackpotCounter');
+      jackpotInterval = setInterval(() => {
+        jackpotValue += Math.random() * 18.75;
+        counterEl.textContent = '₱' + jackpotValue.toLocaleString('en-PH', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }, 120);
+    }
+
+    function stopJackpotCounter() {
+      if (jackpotInterval) {
+        clearInterval(jackpotInterval);
+        jackpotInterval = null;
+      }
+    }
+
+    function showIronicExit() {
+      document.getElementById('ironicExitNote').style.display = 'block';
+    }
+
+    function unlockAgeGate() {
+      document.getElementById('ageGateOverlay').style.display = 'none';
+      document.getElementById('mockCasinoBg').classList.remove('blurred');
+
+      // Show "Mechanism Exposed" drawer after 200ms to emphasize 0.2s zero-friction access
+      setTimeout(() => {
+        if (currentStage === 2) {
+          document.getElementById('ageExposedOverlay').classList.add('visible');
+        }
+      }, 220);
+    }
+
+    /* ========================================================================
+       TAP 3: E-WALLET DEPOSIT
+       ======================================================================== */
+    function selectDepositAmount(amount, btn) {
+      selectedDeposit = amount;
+      document.querySelectorAll('.amount-chip').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+
+      const bonus = Math.round(amount * 0.5);
+      document.getElementById('bonusLureText').textContent = `Instant Bonus +₱${bonus.toLocaleString()}!`;
+      document.getElementById('depositNowBtn').textContent = `DEPOSIT ₱${amount.toLocaleString()} NOW →`;
+    }
+
+    function selectPayMethod(btn) {
+      document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function triggerPauseSimulation() {
+      document.getElementById('pauseOverlay').classList.add('visible');
+    }
+
+    /* ========================================================================
+       TAP 4: PRIVATE RECEIPT CALCULATOR (Zero-Data)
+       ======================================================================== */
+    function setCashIn(val) {
+      document.getElementById('cashInInput').value = val;
+    }
+
+    function syncHours(val) {
+      const clamped = Math.max(0, Number(val) || 0);
+      document.getElementById('hoursSlider').value = Math.min(120, clamped);
+      document.getElementById('hoursInput').value = clamped;
+    }
+
+    function loadSampleProfile() {
+      document.getElementById('cashInInput').value = 4500;
+      document.getElementById('cashOutInput').value = 1800;
+      syncHours(22);
+
+      const checks = document.querySelectorAll('.self-check-box');
+      checks.forEach((cb, i) => { cb.checked = (i === 0 || i === 1); });
+
+      showToast('Sample student profile loaded (not saved)');
+      generateReceipt();
+    }
+
+    function generateReceipt() {
+      const cashIn = Math.max(0, Number(document.getElementById('cashInInput').value) || 0);
+      const cashOut = Math.max(0, Number(document.getElementById('cashOutInput').value) || 0);
+      const hours = Math.max(0, Number(document.getElementById('hoursInput').value) || 0);
+      const checkCount = document.querySelectorAll('.self-check-box:checked').length;
+
+      const netLoss = cashIn - cashOut;
+      const workDays = (hours / 8).toFixed(1);
+
+      document.getElementById('recCashIn').textContent = '₱' + cashIn.toLocaleString();
+      document.getElementById('recCashOut').textContent = '₱' + cashOut.toLocaleString();
+      document.getElementById('recHours').textContent = `${hours} hrs`;
+      document.getElementById('recWorkDays').textContent = `${workDays} days`;
+
+      const netRow = document.getElementById('recNetRow');
+      const netLabel = document.getElementById('recNetLabel');
+      const netVal = document.getElementById('recNetVal');
+      const equivTitle = document.getElementById('equivTitle');
+
+      let baseForEquiv = netLoss;
+      if (netLoss > 0) {
+        netRow.classList.add('loss');
+        netLabel.textContent = 'NET LOSS';
+        netVal.textContent = '-₱' + netLoss.toLocaleString();
+        equivTitle.textContent = 'WHAT THIS NET LOSS EQUALS IN STUDENT EXPENSES:';
+      } else {
+        netRow.classList.remove('loss');
+        netLabel.textContent = 'NET POSITION';
+        netVal.textContent = '+₱' + Math.abs(netLoss).toLocaleString();
+        baseForEquiv = cashIn;
+        equivTitle.textContent = 'EVEN WHEN BREAKING EVEN, TOTAL CASH-IN RISKED EQUALS:';
+      }
+
+      const meals = Math.floor(baseForEquiv / 85);
+      const rides = Math.floor(baseForEquiv / 15);
+      const dataPromos = Math.floor(baseForEquiv / 99);
+      const rentPct = Math.round((baseForEquiv / 4000) * 100);
+
+      document.getElementById('eqMeals').textContent = `${meals} meals`;
+      document.getElementById('eqRides').textContent = `${rides} rides`;
+      document.getElementById('eqData').textContent = `${dataPromos} promos`;
+      document.getElementById('eqRent').textContent = `${rentPct}% of rent`;
+
+      // Non-judgmental tailored reflection
+      const feedbackEl = document.getElementById('reflectionFeedback');
+      if (checkCount === 0 && netLoss <= 0 && hours === 0) {
+        feedbackEl.innerHTML = '<strong>Just checking in?</strong> Keeping your spending and time visible is one of the strongest ways to stay protected against gambling dark patterns.';
+      } else if (checkCount <= 1) {
+        feedbackEl.innerHTML = '<strong>Pause &amp; Notice:</strong> Even small, occasional bets add up in both pesos and study hours. Adding friction now keeps you in control before habits escalate.';
+      } else {
+        feedbackEl.innerHTML = `<strong>You checked ${checkCount} of 4 reflection signs.</strong> That doesn’t mean you’ve failed—it means these apps are engineered to hook attention and chase losses. You deserve practical tools and support, not guilt. Tap below to open your Exit Toolkit.`;
+      }
+
+      const wrapper = document.getElementById('receiptWrapper');
+      wrapper.classList.add('visible');
+      wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function clearAuditNumbers() {
+      document.getElementById('cashInInput').value = '';
+      document.getElementById('cashOutInput').value = '';
+      syncHours(0);
+      document.querySelectorAll('.self-check-box').forEach(cb => cb.checked = false);
+      document.getElementById('receiptWrapper').classList.remove('visible');
+      showToast('All numbers wiped from screen');
+    }
+
+    /* ========================================================================
+       TAP 5: EXIT TOOLKIT & URGE CARD
+       ======================================================================== */
+    function switchPlatform(plat, btn) {
+      document.querySelectorAll('.plat-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const listEl = document.getElementById('platformStepsList');
+      listEl.innerHTML = PLATFORM_GUIDES[plat]
+        .map((step, i) => `<li><span class="step-bullet">${i + 1}.</span><span>${step}</span></li>`)
+        .join('');
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Select and copy the text manually');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function copyBlockedKeywords() {
+      copyTextSafe(BLOCKED_KEYWORDS, 'Blocked keywords copied to clipboard!');
+    }
+
+    function copyTrustedMessage() {
+      const msg = document.getElementById('trustedMsgInput').value.trim();
+      if (!msg) return;
+      copyTextSafe(msg, 'Message copied — paste into Messenger/SMS!');
+    }
+
+    function shuffleActivity() {
+      let nextIdx = Math.floor(Math.random() * HEALTHY_ACTIVITIES.length);
+      if (nextIdx === lastActivityIdx) {
+        nextIdx = (nextIdx + 1) % HEALTHY_ACTIVITIES.length;
+      }
+      lastActivityIdx = nextIdx;
+      document.getElementById('shufflerOutput').textContent = HEALTHY_ACTIVITIES[nextIdx];
+    }
+
+    /* 90-Second Urge Wave Timer */
+    function updateUrgeTimerUI() {
+      const mins = Math.floor(urgeSecondsLeft / 60);
+      const secs = urgeSecondsLeft % 60;
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+      const circumference = 213.6;
+      const offset = circumference * (1 - urgeSecondsLeft / URGE_DURATION);
+      document.getElementById('timerCircle').style.strokeDashoffset = offset;
+
+      // 12-second guided breathing cycle (4s Inhale, 4s Hold, 4s Exhale)
+      const elapsed = URGE_DURATION - urgeSecondsLeft;
+      const phase = elapsed % 12;
+      const cueEl = document.getElementById('breathCue');
+      if (!urgeRunning && urgeSecondsLeft === URGE_DURATION) {
+        cueEl.textContent = 'Inhale 4s • Hold 4s • Exhale 4s';
+      } else if (urgeSecondsLeft === 0) {
+        cueEl.textContent = 'Wave passed! Notice how the urge softened.';
+      } else if (phase < 4) {
+        cueEl.textContent = '🌬️ Inhale slowly... (4s)';
+      } else if (phase < 8) {
+        cueEl.textContent = '⏸ Hold gently... (4s)';
+      } else {
+        cueEl.textContent = '🍃 Exhale slowly... (4s)';
+      }
+    }
+
+    function toggleUrgeTimer() {
+      const btn = document.getElementById('timerStartBtn');
+      if (urgeRunning) {
+        clearInterval(urgeTimerInterval);
+        urgeRunning = false;
+        btn.textContent = 'Resume';
+      } else {
+        if (urgeSecondsLeft === 0) urgeSecondsLeft = URGE_DURATION;
+        urgeRunning = true;
+        btn.textContent = 'Pause';
+        updateUrgeTimerUI();
+        urgeTimerInterval = setInterval(() => {
+          urgeSecondsLeft--;
+          if (urgeSecondsLeft <= 0) {
+            urgeSecondsLeft = 0;
+            clearInterval(urgeTimerInterval);
+            urgeRunning = false;
+            btn.textContent = 'Restart';
+            showToast('90-second urge wave complete!');
+          }
+          updateUrgeTimerUI();
+        }, 1000);
+      }
+    }
+
+    function resetUrgeTimer() {
+      clearInterval(urgeTimerInterval);
+      urgeRunning = false;
+      urgeSecondsLeft = URGE_DURATION;
+      document.getElementById('timerStartBtn').textContent = 'Start Wave';
+      updateUrgeTimerUI();
+    }
+
+    /* ========================================================================
+       GLOBAL BOOTH RESET & TOAST
+       ======================================================================== */
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function resetSession() {
+      // Reset Tap 1 scroll
+      const feed = document.getElementById('fypFeed');
+      if (feed) feed.scrollTop = 0;
+
+      // Reset Tap 2 age gate
+      document.getElementById('ageGateOverlay').style.display = 'flex';
+      document.getElementById('mockCasinoBg').classList.add('blurred');
+      document.getElementById('ageExposedOverlay').classList.remove('visible');
+      document.getElementById('ironicExitNote').style.display = 'none';
+
+      // Reset Tap 3 deposit
+      document.getElementById('pauseOverlay').classList.remove('visible');
+      const defaultChip = document.querySelector('.amount-chip[data-amt="300"]');
+      if (defaultChip) selectDepositAmount(300, defaultChip);
+
+      // Reset Tap 4 audit
+      clearAuditNumbers();
+
+      // Reset Tap 5 timer & checklists
+      resetUrgeTimer();
+      document.querySelectorAll('.friction-item input').forEach(cb => {
+        cb.checked = false;
+        cb.parentElement.classList.remove('checked');
+      });
+
+      goToStage(1);
+      showToast('Session wiped & ready for next participant');
+    }
+
+    // Initialize default platform guide & timer on load
+    window.addEventListener('DOMContentLoaded', () => {
+      switchPlatform('tiktok', document.querySelector('.plat-tab'));
+      updateUrgeTimerUI();
+    });
+  </script>
+</body>
+</html>
